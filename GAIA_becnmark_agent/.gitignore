@@ -1,0 +1,6 @@
+.env
+.venv/
+__pycache__/
+answers.json
+task_files/
+bin/
