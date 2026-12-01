@@ -1,6 +1,8 @@
 .env
 .venv/
 __pycache__/
-answers.json
+answers*.json
+trace*.json
+run_log*.txt
 task_files/
 bin/
