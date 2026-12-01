@@ -1,28 +1,30 @@
 import argparse
 import json
+import time
 from pathlib import Path
 
 import requests
 
-from Agent import answer_question
+from Agent import run_agent
 from task_file import API_URL, get_task_file
 
 
 ANSWERS_FILE = Path(__file__).parent / "answers.json"
+TRACE_FILE = Path(__file__).parent / "trace.json"
 
 
-def load_answers() -> dict:
-    """Load cached answers {task_id: answer} from answers.json (empty if it doesn't exist yet)."""
+def load_json(path: Path) -> dict:
+    """Load a JSON file as a dict (empty if it doesn't exist yet)."""
 
-    if ANSWERS_FILE.exists():
-        return json.loads(ANSWERS_FILE.read_text(encoding="utf-8"))
+    if path.exists():
+        return json.loads(path.read_text(encoding="utf-8"))
     return {}
 
 
-def save_answers(answers: dict) -> None:
-    """Write all answers to answers.json."""
+def save_json(path: Path, data: dict) -> None:
+    """Write a dict to a JSON file."""
 
-    ANSWERS_FILE.write_text(json.dumps(answers, indent=2, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def main() -> None:
@@ -33,7 +35,8 @@ def main() -> None:
     args = parser.parse_args()
 
     questions = requests.get(f"{API_URL}/questions", timeout=60).json()
-    answers = load_answers()
+    answers = load_json(ANSWERS_FILE)
+    traces = load_json(TRACE_FILE)
 
     for q in questions:
         task_id = q["task_id"]
@@ -45,17 +48,28 @@ def main() -> None:
 
         print(f"[running] {task_id}: {q['question'][:80]!r}")
         file_path = get_task_file(task_id, q["file_name"])
-        try:
-            answer = answer_question(q["question"], file_path)
-        except Exception as e:
-            print(f"[error] {task_id}: {e}")
+        start = time.time()
+        answer, steps = run_agent(q["question"], file_path)
+
+        traces[task_id] = {
+            "question": q["question"],
+            "file": file_path,
+            "answer": answer,
+            "seconds": round(time.time() - start, 1),
+            "tools_used": [call["name"] for step in steps for call in step.get("tool_calls", [])],
+            "steps": steps,
+        }
+        save_json(TRACE_FILE, traces)
+
+        if not answer:
+            print(f"[error] {task_id}: {steps[-1].get('text', '')[:150] if steps else 'no steps'}")
             continue
 
         answers[task_id] = answer
-        save_answers(answers)
-        print(f"[done] {task_id}: {answer}")
+        save_json(ANSWERS_FILE, answers)
+        print(f"[done] {task_id}: {answer}  ({len(steps)} steps)")
 
-    print(f"\n{len(answers)} of {len(questions)} questions answered -> {ANSWERS_FILE.name}")
+    print(f"\n{len(answers)} of {len(questions)} questions answered -> {ANSWERS_FILE.name}, trace -> {TRACE_FILE.name}")
 
 
 if __name__ == "__main__":

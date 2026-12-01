@@ -65,8 +65,21 @@ def extract_final_answer(text: str) -> str:
     return answer.strip().strip("*").strip().strip("\"'`").rstrip(".").strip()
 
 
-def answer_question(question: str, file_path: str | None = None) -> str:
-    """Run the agent on one GAIA question (plus optional attachment) and return the cleaned final answer."""
+def _trace_step(node: str, message) -> dict:
+    """Turn one agent message into a JSON-friendly trace entry."""
+
+    if node == "tools":
+        return {"type": "tool_result", "tool": message.name, "output": message.text}
+    return {
+        "type": "model_reply",
+        "text": message.text,
+        "tool_calls": [{"name": call["name"], "args": call["args"]} for call in message.tool_calls],
+        "usage": message.usage_metadata,
+    }
+
+
+def run_agent(question: str, file_path: str | None = None) -> tuple[str, list[dict]]:
+    """Run the agent on one GAIA question; return (final answer, step-by-step trace). The answer is "" if the run fails."""
 
     content = [{"type": "text", "text": question}]
     if file_path:
@@ -76,13 +89,25 @@ def answer_question(question: str, file_path: str | None = None) -> str:
             image_b64 = base64.b64encode(Path(file_path).read_bytes()).decode()
             content.append({"type": "image", "base64": image_b64, "mime_type": mime_type})
 
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": content}]},
-        config={"recursion_limit": MAX_STEPS},
-    )
-    return extract_final_answer(result["messages"][-1].text)
+    steps = []
+    try:
+        for update in agent.stream(
+            {"messages": [{"role": "user", "content": content}]},
+            config={"recursion_limit": MAX_STEPS},
+            stream_mode="updates",
+        ):
+            for node, data in update.items():
+                for message in (data or {}).get("messages", []):
+                    steps.append({"step": len(steps) + 1, **_trace_step(node, message)})
+    except Exception as e:
+        steps.append({"step": len(steps) + 1, "type": "error", "text": str(e)})
+        return "", steps
+
+    final_text = steps[-1].get("text", "") if steps else ""
+    return extract_final_answer(final_text), steps
 
 
 if __name__ == "__main__":
-    print(answer_question("What is 17 multiplied by 23?"))
+    answer, steps = run_agent("What is 17 multiplied by 23?")
+    print(f"{answer}  ({len(steps)} steps)")
 
