@@ -79,18 +79,7 @@ Open decisions:
 
 ## Architecture
 
-```
-GET /questions ─► for each task
-   ├─ file_name? ─► get_task_file() in task_file.py  (API /files, fallback: GAIA dataset on HF)
-   ▼
-Single ReAct agent (Gemini 3.8 Flash, max ~12 steps)
-  tools: web_search · fetch_page · wikipedia · code_execution_tool · read_table
-         transcribe_audio · youtube_transcript · analyze_image · chess_best_move
-   ▼
-Formatter/verifier pass (question + raw answer → exact-match string)
-   ▼
-cache answer by task_id ─► POST /submit (answer only)
-```
+![How a question gets answered](architecture.svg)
 
 ## Robustness
 

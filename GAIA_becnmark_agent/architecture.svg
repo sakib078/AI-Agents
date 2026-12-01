@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="750" viewBox="0 0 960 750" font-family="Segoe UI, system-ui, -apple-system, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748B"/>
+    </marker>
+  </defs>
+
+  <rect width="960" height="750" rx="16" fill="#FFFFFF"/>
+
+  <!-- 1. Questions -->
+  <rect x="280" y="40" width="400" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="480" y="63" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">Course scoring API</text>
+  <text x="480" y="84" text-anchor="middle" font-size="13" fill="#475569">GET /questions → 20 Level 1 GAIA questions</text>
+  <line x1="480" y1="96" x2="480" y2="124" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 2. Attachments -->
+  <rect x="230" y="126" width="500" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="480" y="149" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">get_task_file()</text>
+  <text x="480" y="170" text-anchor="middle" font-size="13" fill="#475569">Downloads attachments: course API first, else the GAIA dataset on HF</text>
+  <line x1="480" y1="182" x2="480" y2="210" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 3. Agent loop -->
+  <rect x="60" y="212" width="840" height="246" rx="14" fill="#EEF2FF" stroke="#818CF8"/>
+  <text x="80" y="236" font-size="13" font-weight="600" fill="#4338CA">Agent loop · repeats until it writes FINAL ANSWER</text>
+
+  <rect x="90" y="252" width="280" height="170" rx="10" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.5"/>
+  <text x="230" y="290" text-anchor="middle" font-size="16" font-weight="700" fill="#0F172A">ReAct agent</text>
+  <text x="230" y="318" text-anchor="middle" font-size="13" fill="#475569">LangChain create_agent</text>
+  <text x="230" y="340" text-anchor="middle" font-size="13" fill="#475569">Gemini 3.8 Flash · Vertex AI</text>
+  <text x="230" y="362" text-anchor="middle" font-size="13" fill="#475569">Exact-match system prompt</text>
+  <text x="230" y="384" text-anchor="middle" font-size="13" fill="#475569">Up to 40 steps</text>
+
+  <line x1="372" y1="315" x2="436" y2="315" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="404" y="306" text-anchor="middle" font-size="12" fill="#475569">tool call</text>
+  <line x1="436" y1="365" x2="374" y2="365" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="404" y="383" text-anchor="middle" font-size="12" fill="#475569">result</text>
+
+  <rect x="440" y="238" width="440" height="60" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+  <text x="456" y="261" font-size="13" font-weight="600" fill="#4338CA">Web</text>
+  <text x="456" y="283" font-size="13" font-family="Consolas, ui-monospace, Menlo, monospace" fill="#0F172A">web_search · fetch_page · wikipedia</text>
+
+  <rect x="440" y="308" width="440" height="60" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+  <text x="456" y="331" font-size="13" font-weight="600" fill="#4338CA">Files &amp; code</text>
+  <text x="456" y="353" font-size="13" font-family="Consolas, ui-monospace, Menlo, monospace" fill="#0F172A">read_table · code_execution_tool · transcribe_audio</text>
+
+  <rect x="440" y="378" width="440" height="60" rx="8" fill="#FFFFFF" stroke="#C7D2FE"/>
+  <text x="456" y="401" font-size="13" font-weight="600" fill="#4338CA">Media &amp; chess</text>
+  <text x="456" y="423" font-size="13" font-family="Consolas, ui-monospace, Menlo, monospace" fill="#0F172A">youtube_transcript · analyze_image · chess_best_move</text>
+
+  <line x1="480" y1="458" x2="480" y2="486" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 4. Answer extraction -->
+  <rect x="230" y="488" width="500" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="480" y="511" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">extract_final_answer()</text>
+  <text x="480" y="532" text-anchor="middle" font-size="13" fill="#475569">Keeps only the text after “FINAL ANSWER:” and tidies it</text>
+  <line x1="320" y1="544" x2="320" y2="572" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="640" y1="544" x2="640" y2="572" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 5. Saved files -->
+  <rect x="170" y="574" width="300" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="320" y="597" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">answers.json</text>
+  <text x="320" y="618" text-anchor="middle" font-size="13" fill="#475569">One answer per question, saved as it goes</text>
+
+  <rect x="490" y="574" width="300" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="640" y="597" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">trace.json</text>
+  <text x="640" y="618" text-anchor="middle" font-size="13" fill="#475569">Every step, tool call and tool output</text>
+
+  <path d="M320 630 V645 H200 V658" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M320 630 V645 H520 V658" fill="none" stroke="#64748B" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <!-- 6. Score and submit -->
+  <rect x="60" y="660" width="280" height="56" rx="10" fill="#F8FAFC" stroke="#94A3B8"/>
+  <text x="200" y="683" text-anchor="middle" font-size="15" font-weight="600" fill="#0F172A">score.py</text>
+  <text x="200" y="704" text-anchor="middle" font-size="13" fill="#475569">Local check against GAIA answers</text>
+
+  <rect x="360" y="660" width="320" height="56" rx="10" fill="#ECFDF5" stroke="#10B981"/>
+  <text x="520" y="683" text-anchor="middle" font-size="15" font-weight="600" fill="#065F46">submit.py → leaderboard</text>
+  <text x="520" y="704" text-anchor="middle" font-size="13" fill="#047857">Scored 90% (18 of 20)</text>
+</svg>
